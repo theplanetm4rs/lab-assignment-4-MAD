@@ -1,21 +1,23 @@
+import AppCard from "@/components/app-card";
+import * as storage from "@/lib/storage";
+import { theme } from "@/styles/theme";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import React, { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
+  Pressable,
   StyleSheet,
+  Switch,
   Text,
   View,
-  Switch,
-  Pressable,
-  ActivityIndicator,
 } from "react-native";
-import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import AppCard from "@/components/app-card";
-import { theme } from "@/styles/theme";
-import React, { useState, useEffect } from "react";
-import * as storage from "@/lib/storage";
 
 const Settings = () => {
   const [notifications, setNontification] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
+  // add new state for dark mode toggle
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   // Load notification setting from storage on component mount
   useEffect(() => {
@@ -27,6 +29,15 @@ const Settings = () => {
       if (saved !== null) {
         setNontification(saved);
       }
+
+      // load dark mode setting from storage on component mount
+      const savedDarkMode = await storage.get<boolean>(
+        storage.STORAGE_KEYS.THEME,
+      );
+      if (savedDarkMode !== null) {
+        setIsDarkMode(savedDarkMode);
+      }
+
       setIsLoading(false);
     };
     // call the saync function to load notification
@@ -36,16 +47,21 @@ const Settings = () => {
   // save notification prefrence when toggled
   const handleToggle = async (value: boolean) => {
     setNontification(value);
-    await storage.set(storage.STORAGE_KEYS.NOTIFICATIONS, value)
+    await storage.set(storage.STORAGE_KEYS.NOTIFICATIONS, value);
   };
 
-  if (isLoading){
-    return (
-      <View style = {styles.container}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+  // save dark mode prefrence when toggled
+  const handleDarkModeToggle = async (value: boolean) => {
+    setIsDarkMode(value);
+    await storage.set(storage.STORAGE_KEYS.THEME, value);
+  };
 
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </View>
-    )
+    );
   }
   return (
     <View style={styles.container}>
@@ -53,10 +69,22 @@ const Settings = () => {
       <AppCard
         title="Notifications"
         subtitle="Enable app notifications"
+        right={<Switch value={notifications} onValueChange={handleToggle} />}
+      />
+
+      {/* New card for dark mode toggle */}
+      <AppCard
+        title="Dark Mode"
+        subtitle="Enable dark mode theme"
         right={
-          <Switch value={notifications} onValueChange={handleToggle} />
+          <Switch value={isDarkMode} onValueChange={handleDarkModeToggle} />
         }
       />
+
+      {/* Bonus: storage verification helper */}
+      <Text style={styles.storageDebug}>
+        Dark Mode stored: {isDarkMode.toString()}
+      </Text>
 
       <Pressable onPress={() => router.push("/(tabs)/settings/profile")}>
         <AppCard
@@ -88,5 +116,13 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     marginBottom: 12,
     color: theme.colors.text,
+  },
+  storageDebug: {
+    fontSize: 12,
+    marginTop: -8,
+    marginBottom: 16,
+    marginLeft: 16,
+    color: "#888",
+    opacity: 0.7,
   },
 });

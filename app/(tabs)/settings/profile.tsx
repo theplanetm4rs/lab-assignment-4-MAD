@@ -1,20 +1,18 @@
+import * as storage from "@/lib/storage";
+import { theme } from "@/styles/theme";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import {
-  Alert,
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  ScrollView,
   TextInput,
-  Pressable,
-  ActivityIndicator,
   View,
 } from "react-native";
 import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, Controller } from "react-hook-form";
-import React, { useState, useEffect } from "react";
-import { router } from "expo-router";
-import { theme } from "@/styles/theme";
-import * as storage from "@/lib/storage";
 
 // Define a Zod schema for the profile data
 

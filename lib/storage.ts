@@ -4,6 +4,7 @@ import { string } from 'zod';
 export const STORAGE_KEYS = {
     PROFILE: 'profile',
     NOTIFICATIONS: 'notifications',
+    THEME: 'theme', // added for dark mode toggle 
 } as const;
 
 // Get a value from storage
